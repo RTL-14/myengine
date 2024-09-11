@@ -32,6 +32,7 @@ FetchContent_MakeAvailable( glfw3 )
 add_library( myengine STATIC
     src/Engine.cpp
     src/GraphicsManager.cpp
+    src/InputManager.cpp
     )
 set_target_properties( myengine PROPERTIES CXX_STANDARD 20 )
 target_include_directories( myengine PUBLIC src )

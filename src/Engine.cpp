@@ -5,28 +5,36 @@
 #include <thread>
 #include "Engine.h"
 #include "GraphicsManager.h"
+#include "InputManager.h"
 #include "spdlog/spdlog.h"
+#include <functional>
 
 GraphicsManager graphics;
+InputManager input;
 
 void Engine::Startup() {
 	graphics.Startup();
+	input.Startup(graphics.getWindow());
 }
 
 void Engine::Shutdown() {
 	graphics.Shutdown();
 }
 
-void Engine::RunGameLoop() {
+void Engine::RunGameLoop(std::function<void()> UpdateCallback) {
 	using namespace std::chrono_literals;
-	int i = 0;
-	//this is here just for now so the loop stops after 10 seconds if the fps is working properly
-	//has been working properly when testing
-	while (i < 600) {
+	
+	while (1) {
 		auto t1 = std::chrono::steady_clock::now();
 
+		input.Update();
+		if (graphics.quit()) { break; }
+
+		if (input.spacePressed()) {
+			UpdateCallback();
+		}
+
 		graphics.Draw();
-		i++;
 
 		auto t2 = std::chrono::steady_clock::now();
 

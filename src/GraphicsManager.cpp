@@ -4,10 +4,16 @@
 #include <iostream>
 #include "spdlog/spdlog.h"
 
+GLFWwindow* window;
+
+GLFWwindow* GraphicsManager::getWindow() {
+	return window;
+}
+
 void GraphicsManager::Startup() {
 	glfwInit();
 	glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-	GLFWwindow* window = glfwCreateWindow(1000, 1000, "game_window", false ? glfwGetPrimaryMonitor() : 0, 0);
+	window = glfwCreateWindow(1000, 1000, "game_window", false ? glfwGetPrimaryMonitor() : 0, 0);
 	if (!window)
 	{
 		std::cerr << "Failed to create a window." << std::endl;
@@ -22,4 +28,9 @@ void GraphicsManager::Shutdown() {
 
 void GraphicsManager::Draw() {
 	return;
+}
+
+bool GraphicsManager::quit() {
+	if (glfwWindowShouldClose(window)) { return true; }
+	return false;
 }
