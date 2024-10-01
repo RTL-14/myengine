@@ -3,13 +3,19 @@
 #ifndef GRAPHICSMANAGER_H
 #define GRAPHICSMANAGER_H
 
+#include <vector>
+
+struct Sprite;
+
 class GraphicsManager {
 	public:
 		GLFWwindow* getWindow();
 		void Startup();
 		void Shutdown();
-		void Draw();
+		void Draw(const std::vector< Sprite >& sprites);
+		void drawName(const char* name);
 		bool quit();
+		bool LoadTexture(const char* name, const char* path);
 };
 
 #endif

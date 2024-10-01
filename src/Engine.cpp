@@ -6,11 +6,13 @@
 #include "Engine.h"
 #include "GraphicsManager.h"
 #include "InputManager.h"
+#include "ResourceManager.h"
 #include "spdlog/spdlog.h"
 #include <functional>
 
 GraphicsManager graphics;
 InputManager input;
+ResourceManager resource;
 
 void Engine::Startup() {
 	graphics.Startup();
@@ -24,6 +26,9 @@ void Engine::Shutdown() {
 void Engine::RunGameLoop(std::function<void()> UpdateCallback) {
 	using namespace std::chrono_literals;
 	
+	const char* name = "face";
+	const char* path = resource.ResolvePath(R"(C:\Users\ldefa\Desktop\Coding\myengine\assets\sprites\face.png)");
+
 	while (1) {
 		auto t1 = std::chrono::steady_clock::now();
 
@@ -34,7 +39,8 @@ void Engine::RunGameLoop(std::function<void()> UpdateCallback) {
 			UpdateCallback();
 		}
 
-		graphics.Draw();
+		graphics.LoadTexture(name, path);
+		graphics.drawName(name);
 
 		auto t2 = std::chrono::steady_clock::now();
 
