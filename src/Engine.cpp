@@ -9,14 +9,23 @@
 #include "ResourceManager.h"
 #include "spdlog/spdlog.h"
 #include <functional>
+#include "ScriptManager.h"
+#define SOL_ALL_SAFETIES_ON 1
+#include <sol/sol.hpp>
+
 
 GraphicsManager graphics;
 InputManager input;
 ResourceManager resource;
+ScriptManager script;
+const char* quit = "quit";
+const char* space = "space";
+const char* draw = "load/draw";
 
 void Engine::Startup() {
 	graphics.Startup();
 	input.Startup(graphics.getWindow());
+	script.Startup(graphics, input, resource, script);
 }
 
 void Engine::Shutdown() {
@@ -27,7 +36,7 @@ void Engine::RunGameLoop(std::function<void()> UpdateCallback) {
 	using namespace std::chrono_literals;
 	
 	const char* name = "face";
-	const char* path = resource.ResolvePath(R"(C:\Users\ldefa\Desktop\Coding\myengine\assets\sprites\face.png)");
+	const char* path = resource.ResolvePath(R"(assets\sprites\face.png)");
 
 	while (1) {
 		auto t1 = std::chrono::steady_clock::now();
@@ -35,7 +44,7 @@ void Engine::RunGameLoop(std::function<void()> UpdateCallback) {
 		input.Update();
 		if (graphics.quit()) { break; }
 
-		if (input.spacePressed()) {
+		if (input.keyPressed(GLFW_KEY_SPACE)) {
 			UpdateCallback();
 		}
 

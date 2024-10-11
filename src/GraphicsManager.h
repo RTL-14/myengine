@@ -3,6 +3,8 @@
 #ifndef GRAPHICSMANAGER_H
 #define GRAPHICSMANAGER_H
 
+#define GLFW_INCLUDE_NONE
+#include "GLFW/glfw3.h"
 #include <vector>
 
 struct Sprite;

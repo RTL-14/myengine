@@ -58,6 +58,25 @@ FetchContent_Declare(
 FetchContent_MakeAvailable( glm )
 
 FetchContent_Declare(
+    lua
+    GIT_REPOSITORY https://github.com/walterschell/Lua
+    GIT_TAG v5.4.5
+    GIT_SHALLOW TRUE
+    GIT_PROGRESS TRUE
+    )
+set(LUA_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable( lua )
+
+FetchContent_Declare(
+    sol2
+    GIT_REPOSITORY https://github.com/yig/sol2
+    GIT_TAG develop
+    GIT_SHALLOW TRUE
+    GIT_PROGRESS TRUE
+    )
+FetchContent_MakeAvailable( sol2 )
+
+FetchContent_Declare(
   stb
   GIT_REPOSITORY https://github.com/nothings/stb/
   GIT_TAG        master
@@ -74,10 +93,11 @@ add_library( myengine STATIC
     src/GraphicsManager.cpp
     src/InputManager.cpp
     src/ResourceManager.cpp
-    )
+    src/ScriptManager.cpp
+)
 set_target_properties( myengine PROPERTIES CXX_STANDARD 20 )
 target_include_directories( myengine PUBLIC src )
-target_link_libraries( myengine PRIVATE glfw spdlog::spdlog webgpu glfw3webgpu glm::glm stb )
+target_link_libraries( myengine PUBLIC glfw spdlog::spdlog webgpu glfw3webgpu glm::glm stb sol2 lua_static )
 
 add_executable( helloworld demo/helloworld.cpp )
 set_target_properties( helloworld PROPERTIES CXX_STANDARD 20 )

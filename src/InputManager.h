@@ -8,7 +8,7 @@ public:
 	void Startup(GLFWwindow* w);
 	void Shutdown();
 	void Update();
-	bool spacePressed();
+	bool keyPressed(int key);
 };
 
 #endif

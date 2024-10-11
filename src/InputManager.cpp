@@ -18,8 +18,8 @@ void InputManager::Update(){
 	glfwPollEvents();
 }
 
-bool InputManager::spacePressed() {
-	if (glfwGetKey(Gwindow, GLFW_KEY_SPACE) == GLFW_PRESS) {
+bool InputManager::keyPressed(int key) {
+	if (glfwGetKey(Gwindow, key) == GLFW_PRESS) {
 		return true;
 	}
 	return false;
