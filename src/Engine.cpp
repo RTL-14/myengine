@@ -12,20 +12,24 @@
 #include "ScriptManager.h"
 #define SOL_ALL_SAFETIES_ON 1
 #include <sol/sol.hpp>
+#include "Types.h"
+#include "ECS.h"
+#include <algorithm>
+#include <vector>
 
+using namespace std;
+using namespace myEngine;
 
 GraphicsManager graphics;
 InputManager input;
 ResourceManager resource;
-ScriptManager script;
-const char* quit = "quit";
-const char* space = "space";
-const char* draw = "load/draw";
+ScriptManager scripts;
+ECS ecs;
 
 void Engine::Startup() {
 	graphics.Startup();
 	input.Startup(graphics.getWindow());
-	script.Startup(graphics, input, resource, script);
+	scripts.Startup(graphics, input, resource, scripts);
 }
 
 void Engine::Shutdown() {
@@ -34,9 +38,6 @@ void Engine::Shutdown() {
 
 void Engine::RunGameLoop(std::function<void()> UpdateCallback) {
 	using namespace std::chrono_literals;
-	
-	const char* name = "face";
-	const char* path = resource.ResolvePath(R"(assets\sprites\face.png)");
 
 	while (1) {
 		auto t1 = std::chrono::steady_clock::now();
@@ -44,12 +45,7 @@ void Engine::RunGameLoop(std::function<void()> UpdateCallback) {
 		input.Update();
 		if (graphics.quit()) { break; }
 
-		if (input.keyPressed(GLFW_KEY_SPACE)) {
-			UpdateCallback();
-		}
-
-		graphics.LoadTexture(name, path);
-		graphics.drawName(name);
+		UpdateCallback();
 
 		auto t2 = std::chrono::steady_clock::now();
 
@@ -57,4 +53,43 @@ void Engine::RunGameLoop(std::function<void()> UpdateCallback) {
 			t2 = std::chrono::high_resolution_clock::now();
 		}
 	}
+}
+
+void Engine::Draw() {
+
+	component_code codes[1] = { component_code::sprite };
+	vector<Sprite> sprites = {};
+	
+	ecs.forEach(codes, [&](Entity e) {
+		sprites.push_back(e.sprite);
+		});
+	
+	//for (Sprite sprite : sprites) {
+	//	graphics.drawName(sprite);
+	//}
+	graphics.Draw(sprites);
+}
+
+void Engine::LoadTexture(const char* name, const char* path) {
+	graphics.LoadTexture(name, path);
+}
+
+bool Engine::KeyPressed(int key) {
+	return input.keyPressed(key);
+}
+
+int Engine::createE() {
+	return ecs.createEntity();
+}
+
+void Engine::setE(int eID, Entity e) {
+	ecs.setEntity(eID, e);
+}
+
+Entity Engine::getE(int eID) {
+	return ecs.getEntity(eID);
+}
+
+const char* Engine::ResolvePath(const char* pathName) {
+	return resource.ResolvePath(pathName);
 }

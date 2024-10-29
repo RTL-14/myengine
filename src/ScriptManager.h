@@ -13,7 +13,6 @@ class ScriptManager {
 public:
 	void Startup(GraphicsManager graphics, InputManager input, ResourceManager resource, ScriptManager script);
 	bool LoadScript(const char* name, const char* path);
-	bool runScript(const char* name);
 	sol::protected_function getScript(const char* name);
 };
 

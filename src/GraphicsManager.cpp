@@ -12,9 +12,11 @@
 #include "stb_image.h"
 #include <algorithm>
 #include <vector>
+#include "Types.h"
 
 using namespace glm;
 using namespace std;
+using namespace myEngine;
 
 const struct {
     // position
@@ -41,20 +43,10 @@ struct Uniforms {
     mat4 projection;
 };
 
-
-struct Sprite {
-    const char* sprite_name;
-    float posistion, scale, z;
-};
-
 struct SpriteData {
     int width, height;
     WGPUTexture texture;
 };
-
-namespace {
-    Uniforms uniforms;
-}
 
 ResourceManager resourceManager;
 GLFWwindow* window;
@@ -333,6 +325,10 @@ void GraphicsManager::Shutdown() {
 }
 
 void GraphicsManager::Draw(const vector< Sprite >& sprites) {
+    if (sprites.empty()) {
+        return;
+    }
+    
     WGPUBuffer instance_buffer = wgpuDeviceCreateBuffer(device, to_ptr<WGPUBufferDescriptor>({
     .label = "Instance Buffer",
     .usage = WGPUBufferUsage_CopyDst | WGPUBufferUsage_Vertex,
@@ -352,7 +348,7 @@ void GraphicsManager::Draw(const vector< Sprite >& sprites) {
         .loadOp = WGPULoadOp_Clear,
         .storeOp = WGPUStoreOp_Store,
         // Choose the background color.
-        .clearValue = WGPUColor{ 0, 204, 204, 1.0 }
+        .clearValue = WGPUColor{ 200, 200, 200, 1.0 }
         }})
         }));
 
@@ -362,6 +358,7 @@ void GraphicsManager::Draw(const vector< Sprite >& sprites) {
 
     wgpuRenderPassEncoderSetVertexBuffer(render_pass, 1 /* slot */, instance_buffer, 0, sizeof(InstanceData) * sprites.size());
 
+    Uniforms uniforms;
     // Start with an identity matrix.
     uniforms.projection = mat4{ 1 };
     // Scale x and y by 1/100.
@@ -380,10 +377,9 @@ void GraphicsManager::Draw(const vector< Sprite >& sprites) {
     auto sprites_copy = sprites;
     std::sort(sprites_copy.begin(), sprites_copy.end(), [](const Sprite& lhs, const Sprite& rhs) { return lhs.z > rhs.z; });
 
-    int i = 0;
-    for (Sprite sprite : sprites_copy) {
-        float iheight = iMap[sprite.sprite_name].height;
-        float iwidth = iMap[sprite.sprite_name].width;
+    for (int i = 0; i < sprites_copy.size(); i++) {
+        float iheight = iMap[sprites_copy[i].sprite_name].height;
+        float iwidth = iMap[sprites_copy[i].sprite_name].width;
         InstanceData idata = {};
         if (iwidth < iheight) {
             idata.scale = vec2( double(iwidth) / iheight, 1.0);
@@ -392,8 +388,8 @@ void GraphicsManager::Draw(const vector< Sprite >& sprites) {
             idata.scale = vec2(1.0, double(iheight) / iwidth);
         }
 
-        idata.scale *= sprite.scale;
-        idata.translation = vec3(0, 0, 0);
+        idata.scale *= sprites_copy[i].scale;
+        idata.translation = vec3(sprites_copy[i].x, sprites_copy[i].y, 0);
 
         wgpuQueueWriteBuffer(queue, instance_buffer, i * sizeof(InstanceData), &idata, sizeof(InstanceData));
 
@@ -418,22 +414,18 @@ void GraphicsManager::Draw(const vector< Sprite >& sprites) {
                 }
                 })
             }));
-        wgpuBindGroupLayoutRelease(layout);
-
         wgpuRenderPassEncoderSetBindGroup(render_pass, 0, bind_group, 0, nullptr);
-
         wgpuRenderPassEncoderDraw(render_pass, 4, 1, 0, i);
-
         wgpuRenderPassEncoderEnd(render_pass);
-
         WGPUCommandBuffer command = wgpuCommandEncoderFinish(encoder, nullptr);
         wgpuQueueSubmit(queue, 1, &command);
 
         wgpuSurfacePresent(surface);
 
         wgpuCommandBufferRelease(command);
+        wgpuBindGroupLayoutRelease(layout);
+
         wgpuBindGroupRelease(bind_group);
-        i++;
     }
 
     wgpuRenderPassEncoderRelease(render_pass);
@@ -442,11 +434,7 @@ void GraphicsManager::Draw(const vector< Sprite >& sprites) {
     wgpuBufferRelease(instance_buffer);
 }
 
-void GraphicsManager::drawName(const char* name) {
-    Sprite newSprite = { .sprite_name = name,
-                        .posistion = 0,
-                        .scale = 100,
-                        .z = 1 };
+void GraphicsManager::drawName(Sprite newSprite){
     const vector<Sprite>& sprites = { newSprite };
     this->Draw(sprites);
 }

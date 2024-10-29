@@ -94,6 +94,7 @@ add_library( myengine STATIC
     src/InputManager.cpp
     src/ResourceManager.cpp
     src/ScriptManager.cpp
+    src/ECS.cpp
 )
 set_target_properties( myengine PROPERTIES CXX_STANDARD 20 )
 target_include_directories( myengine PUBLIC src )

@@ -6,8 +6,9 @@
 #define GLFW_INCLUDE_NONE
 #include "GLFW/glfw3.h"
 #include <vector>
+#include "Types.h"
 
-struct Sprite;
+using namespace myEngine;
 
 class GraphicsManager {
 	public:
@@ -15,7 +16,7 @@ class GraphicsManager {
 		void Startup();
 		void Shutdown();
 		void Draw(const std::vector< Sprite >& sprites);
-		void drawName(const char* name);
+		void drawName(Sprite newSprite);
 		bool quit();
 		bool LoadTexture(const char* name, const char* path);
 };
