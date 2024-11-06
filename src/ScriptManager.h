@@ -8,12 +8,15 @@
 #include "GraphicsManager.h"
 #include "InputManager.h"
 #include "ResourceManager.h"
+#include "ECS.h"
 
 class ScriptManager {
 public:
-	void Startup(GraphicsManager graphics, InputManager input, ResourceManager resource, ScriptManager script);
+	void Startup(GraphicsManager& graphics, InputManager& input, ResourceManager& resource, ScriptManager& script, ECS& ecs);
 	bool LoadScript(const char* name, const char* path);
 	sol::protected_function getScript(const char* name);
+	void runScript(const char* name);
+	void updateScripts(ECS& ecs);
 };
 
 #endif

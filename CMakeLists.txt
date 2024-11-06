@@ -8,15 +8,6 @@ include(FetchContent)
 set(FETCHCONTENT_QUIET FALSE)
 
 FetchContent_Declare(
-    spdlog
-    GIT_REPOSITORY https://github.com/gabime/spdlog/
-    GIT_TAG v1.x
-    GIT_SHALLOW TRUE
-    GIT_PROGRESS TRUE
-    )
-FetchContent_MakeAvailable( spdlog )
-
-FetchContent_Declare(
     glfw3
     GIT_REPOSITORY https://github.com/glfw/glfw.git
     GIT_TAG 3.4
@@ -98,7 +89,7 @@ add_library( myengine STATIC
 )
 set_target_properties( myengine PROPERTIES CXX_STANDARD 20 )
 target_include_directories( myengine PUBLIC src )
-target_link_libraries( myengine PUBLIC glfw spdlog::spdlog webgpu glfw3webgpu glm::glm stb sol2 lua_static )
+target_link_libraries( myengine PUBLIC glfw webgpu glfw3webgpu glm::glm stb sol2 lua_static )
 
 add_executable( helloworld demo/helloworld.cpp )
 set_target_properties( helloworld PROPERTIES CXX_STANDARD 20 )

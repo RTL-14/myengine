@@ -16,12 +16,20 @@ int main( int argc, const char* argv[] ) {
     const char* path1 = engine.ResolvePath(R"(C:\Users\ldefa\Desktop\Coding\myengine\assets\sprites\face2.png)");
     engine.LoadTexture(name1, path1);
 
-    //const char* name2 = "face2";
-    //const char* path2 = engine.ResolvePath(R"(C:\Users\ldefa\Desktop\Coding\myengine\assets\sprites\face.png)");
-    //engine.LoadTexture(name2, path2);
+    const char* name2 = "face2";
+    const char* path2 = engine.ResolvePath(R"(C:\Users\ldefa\Desktop\Coding\myengine\assets\sprites\face.png)");
+    engine.LoadTexture(name2, path2);
+
+    const char* sc1= "s1";
+    const char* path3 = engine.ResolvePath(R"(C:\Users\ldefa\Desktop\Coding\myengine\assets\scripts\script1.lua)");
+    engine.LoadScript(sc1, path3);
+
+    const char* sc2 = "s2";
+    const char* path4 = engine.ResolvePath(R"(C:\Users\ldefa\Desktop\Coding\myengine\assets\scripts\script2.lua)");
+    engine.LoadScript(sc2, path4);
 
     int Face1 = engine.createE();
-    //int Face2 = engine.createE();
+    int Face2 = engine.createE();
 
     Sprite s1 = {
         .sprite_name = name1,
@@ -30,58 +38,28 @@ int main( int argc, const char* argv[] ) {
         .z = 1,
         .scale = 20
     };
-    //Sprite s2 = {
-    //    .sprite_name = name2,
-    //    .x = -100,
-    //    .y = -80,
-    //    .z = 0,
-    //    .scale = 20
-    //};
+    Sprite s2 = {
+        .sprite_name = name2,
+        .x = -150,
+        .y = -80,
+        .z = 0,
+        .scale = 20
+    };
     Entity e1 = {
         .sprite = s1,
-        .script = NULL
+        .script = {.name = sc1}
     };
-    //Entity e2 = {
-    //   .sprite = s2,
-    //   .script = NULL
-    //};
+    Entity e2 = {
+        .sprite = s2,
+        .script = {.name = sc2}
+    };
 
     engine.setE(Face1, e1);
-    //engine.setE(Face2, e2);
+    engine.setE(Face2, e2);
 
-    engine.RunGameLoop([&]() { 
-        Entity e1 = engine.getE(Face1);
-        if (engine.KeyPressed(input_code::up)) {
-            e1.sprite.y += 2;
-        }
-        if (engine.KeyPressed(input_code::down)) {
-            e1.sprite.y -= 2;
-        }
-        if (engine.KeyPressed(input_code::right)) {
-            e1.sprite.x += 2;
-        }
-        if (engine.KeyPressed(input_code::left)) {
-            e1.sprite.x -= 2;
-        }
-        engine.setE(Face1, e1);
-        /*
-        Entity e2 = engine.getE(Face2);
-        if(e2.sprite.x == -100 && e2.sprite.y < 80){
-            e2.sprite.y += 1;
-        }
-        if (e2.sprite.x < 100 && e2.sprite.y == 80) {
-            e2.sprite.x += 1;
-        }
-        if (e2.sprite.x == 100 && e2.sprite.y > -80) {
-            e2.sprite.y -= 1;
-        }
-        if (e2.sprite.x > -100 && e2.sprite.y == -80) {
-            e2.sprite.x -= 1;
-        }
-        engine.setE(Face2, e2);
-        */
+    engine.RunGameLoop([&]() {
         engine.Draw(); 
-        });
+    });
 
     engine.Shutdown();
 

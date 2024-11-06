@@ -2,7 +2,6 @@
 #include "GLFW/glfw3.h"
 #include "GraphicsManager.h"
 #include <iostream>
-#include "spdlog/spdlog.h"
 #include <webgpu/webgpu.h>
 #include <glfw3webgpu.h>
 #include "glm/glm.hpp"
@@ -12,6 +11,7 @@
 #include "stb_image.h"
 #include <algorithm>
 #include <vector>
+#include <unordered_map>
 #include "Types.h"
 
 using namespace glm;
@@ -354,11 +354,11 @@ void GraphicsManager::Draw(const vector< Sprite >& sprites) {
 
     wgpuRenderPassEncoderSetPipeline(render_pass, pipeline);
 
-    wgpuRenderPassEncoderSetVertexBuffer(render_pass, 0 /* slot */, vertex_buffer, 0, 4 * 4 * sizeof(float));
+    wgpuRenderPassEncoderSetVertexBuffer(render_pass, 0 /* slot */, vertex_buffer, 0, 4.0 * 4 * sizeof(float));
 
     wgpuRenderPassEncoderSetVertexBuffer(render_pass, 1 /* slot */, instance_buffer, 0, sizeof(InstanceData) * sprites.size());
 
-    Uniforms uniforms;
+    Uniforms uniforms = {};
     // Start with an identity matrix.
     uniforms.projection = mat4{ 1 };
     // Scale x and y by 1/100.
@@ -377,6 +377,10 @@ void GraphicsManager::Draw(const vector< Sprite >& sprites) {
     auto sprites_copy = sprites;
     std::sort(sprites_copy.begin(), sprites_copy.end(), [](const Sprite& lhs, const Sprite& rhs) { return lhs.z > rhs.z; });
 
+    WGPUBindGroup bind_group;
+    WGPUBindGroupLayout layout;
+    WGPUCommandBuffer command;
+
     for (int i = 0; i < sprites_copy.size(); i++) {
         float iheight = iMap[sprites_copy[i].sprite_name].height;
         float iwidth = iMap[sprites_copy[i].sprite_name].width;
@@ -390,11 +394,12 @@ void GraphicsManager::Draw(const vector< Sprite >& sprites) {
 
         idata.scale *= sprites_copy[i].scale;
         idata.translation = vec3(sprites_copy[i].x, sprites_copy[i].y, 0);
+        tex = iMap[sprites_copy[i].sprite_name].texture;
 
         wgpuQueueWriteBuffer(queue, instance_buffer, i * sizeof(InstanceData), &idata, sizeof(InstanceData));
 
-        auto layout = wgpuRenderPipelineGetBindGroupLayout(pipeline, 0);
-        WGPUBindGroup bind_group = wgpuDeviceCreateBindGroup(device, to_ptr(WGPUBindGroupDescriptor{
+        layout = wgpuRenderPipelineGetBindGroupLayout(pipeline, 0);
+        bind_group = wgpuDeviceCreateBindGroup(device, to_ptr(WGPUBindGroupDescriptor{
             .layout = layout,
             .entryCount = 3,
             // The entries `.binding` matches what we wrote in the shader.
@@ -417,17 +422,14 @@ void GraphicsManager::Draw(const vector< Sprite >& sprites) {
         wgpuRenderPassEncoderSetBindGroup(render_pass, 0, bind_group, 0, nullptr);
         wgpuRenderPassEncoderDraw(render_pass, 4, 1, 0, i);
         wgpuRenderPassEncoderEnd(render_pass);
-        WGPUCommandBuffer command = wgpuCommandEncoderFinish(encoder, nullptr);
-        wgpuQueueSubmit(queue, 1, &command);
-
-        wgpuSurfacePresent(surface);
-
-        wgpuCommandBufferRelease(command);
-        wgpuBindGroupLayoutRelease(layout);
-
-        wgpuBindGroupRelease(bind_group);
     }
+    command = wgpuCommandEncoderFinish(encoder, nullptr);
+    wgpuQueueSubmit(queue, 1, &command);
+    wgpuSurfacePresent(surface);
 
+    wgpuCommandBufferRelease(command);
+    wgpuBindGroupRelease(bind_group);
+    wgpuBindGroupLayoutRelease(layout);
     wgpuRenderPassEncoderRelease(render_pass);
     wgpuTextureViewRelease(current_texture_view);
     wgpuCommandEncoderRelease(encoder);
@@ -462,7 +464,7 @@ bool GraphicsManager::LoadTexture(const char* name, const char* path) {
         queue,
         to_ptr<WGPUImageCopyTexture>({ .texture = tex }),
         data,
-        width * height * 4,
+        (float)width * height * 4,
         to_ptr<WGPUTextureDataLayout>({ .bytesPerRow = (uint32_t)(width * 4), .rowsPerImage = (uint32_t)height }),
         to_ptr(WGPUExtent3D{ (uint32_t)width, (uint32_t)height, 1 })
     );

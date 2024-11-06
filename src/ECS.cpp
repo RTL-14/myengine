@@ -49,6 +49,19 @@ void ECS::setSprite(int eID, const char* name, int x, int y, int z, int scale) {
 	entities[eID] = e;
 }
 
+int ECS::getX(int eID) {
+	return entities[eID].sprite.x;
+}
+
+int ECS::getY(int eID) {
+	return entities[eID].sprite.y;
+}
+
+void ECS::changePos(int eID, int xmod, int ymod) {
+	entities[eID].sprite.x += xmod;
+	entities[eID].sprite.y += ymod;
+}
+
 void ECS::setScript(int eID, const char* name) {
 	Entity e = entities[eID];
 	e.script.name = name;
@@ -61,6 +74,15 @@ Entity ECS::getEntity(int eID) {
 
 void ECS::setEntity(int eID, Entity e) {
 	entities[eID] = e;
+}
+
+void ECS::dropComponent(int eID, int code) {
+	switch (code) {
+	case component_code::sprite:
+		entities[eID].sprite = {};
+	case component_code::script:
+		entities[eID].script = {};
+	}
 }
 
 void ECS::forEach(component_code components[], std::function<void(Entity e)> Callback) {

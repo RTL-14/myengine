@@ -7,7 +7,6 @@
 #include "GraphicsManager.h"
 #include "InputManager.h"
 #include "ResourceManager.h"
-#include "spdlog/spdlog.h"
 #include <functional>
 #include "ScriptManager.h"
 #define SOL_ALL_SAFETIES_ON 1
@@ -29,7 +28,7 @@ ECS ecs;
 void Engine::Startup() {
 	graphics.Startup();
 	input.Startup(graphics.getWindow());
-	scripts.Startup(graphics, input, resource, scripts);
+	scripts.Startup(graphics, input, resource, scripts, ecs);
 }
 
 void Engine::Shutdown() {
@@ -44,6 +43,8 @@ void Engine::RunGameLoop(std::function<void()> UpdateCallback) {
 
 		input.Update();
 		if (graphics.quit()) { break; }
+
+		scripts.updateScripts(ecs);
 
 		UpdateCallback();
 
@@ -64,14 +65,15 @@ void Engine::Draw() {
 		sprites.push_back(e.sprite);
 		});
 	
-	//for (Sprite sprite : sprites) {
-	//	graphics.drawName(sprite);
-	//}
 	graphics.Draw(sprites);
 }
 
 void Engine::LoadTexture(const char* name, const char* path) {
 	graphics.LoadTexture(name, path);
+}
+
+void Engine::LoadScript(const char* name, const char* path) {
+	scripts.LoadScript(name, path);
 }
 
 bool Engine::KeyPressed(int key) {

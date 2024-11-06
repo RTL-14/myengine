@@ -6,6 +6,7 @@
 #include "ResourceManager.h"
 #include <vector>
 #include "Types.h"
+#include "ECS.h"
 
 using namespace std;
 using namespace myEngine;
@@ -13,7 +14,7 @@ using namespace myEngine;
 sol::state lua;
 std::unordered_map< const char*, sol::protected_function > sMap = {};
 
-void ScriptManager::Startup(GraphicsManager graphics, InputManager input, ResourceManager resource, ScriptManager script) {
+void ScriptManager::Startup(GraphicsManager& graphics, InputManager& input, ResourceManager& resource, ScriptManager& script, ECS& ecs) {
 	
 	lua.open_libraries(sol::lib::base, sol::lib::math, sol::lib::table);
 	lua.script("math.randomseed(0)");
@@ -44,6 +45,10 @@ void ScriptManager::Startup(GraphicsManager graphics, InputManager input, Resour
 	lua.set_function("Draw", [&](const vector< Sprite >& sprites) {return graphics.Draw(sprites); });
 
 	lua.set_function("Resolve", [&](const char* path) {return resource.ResolvePath(path); });
+
+	lua.set_function("getX", [&](int eID) {return ecs.getX(eID); });
+	lua.set_function("getY", [&](int eID) {return ecs.getY(eID); });
+	lua.set_function("changePos", [&](int eID, int xmod, int ymod) {return ecs.changePos(eID, xmod, ymod); });
 }
 
 bool ScriptManager::LoadScript(const char* name, const char* path) {
@@ -64,4 +69,21 @@ bool ScriptManager::LoadScript(const char* name, const char* path) {
 
 sol::protected_function ScriptManager::getScript(const char* name) {
 	return sMap[name];
+}
+
+void ScriptManager::runScript(const char* name) {
+	sMap[name]();
+}
+
+void ScriptManager::updateScripts(ECS& ecs) {
+	component_code codes[1] = { component_code::script };
+	vector<Script> Scripts = {};
+
+	ecs.forEach(codes, [&](Entity e) {
+		Scripts.push_back(e.script);
+		});
+
+	for (int i = 0; i < Scripts.size(); i++) {
+		runScript(Scripts[i].name);
+	}
 }
